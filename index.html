@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Japa Mala Counter — 108 Bead Counter | By Mahesh Kumar</title>
+<style>
+  :root{
+    --bg:#FFF7E8; --surface:#FFFFFF; --surface2:#FFF1D6; --text:#2B1A0E; --muted:#7A5A3A; --line:#EAD9B8;
+    --accent:#C2410C; --accent2:#D97706; --accentSoft:#FFEDD5; --gold:#B45309; --green:#15803D;
+    --shadow:0 10px 30px rgba(120,53,15,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#180F0A; --surface:#241812; --surface2:#2E1F16; --text:#FFF7ED; --muted:#D6B48A; --line:#3D2A1E; --accent:#FB923C; --accent2:#FBBF24; --accentSoft:#3A2415; --shadow:0 10px 30px rgba(0,0,0,.45); }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}
+  button,select,input{font:inherit;min-height:44px}
+  .wrap{max-width:680px;margin:0 auto;padding:18px 16px 36px}
+  .top{text-align:center;padding:8px 0 4px}
+  .om{font-size:42px;line-height:1;color:var(--accent)}
+  h1{font-family:Georgia,serif;font-size:34px;line-height:1.05;margin:8px 0 6px;letter-spacing:-.02em}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .badge{font-size:12.5px;font-weight:700;background:var(--surface);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+  .badge b{color:var(--accent)}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px;margin-top:16px}
+  .mantraBox{text-align:center}
+  .mantraLabel{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}
+  .mantraText{font-family:Georgia,serif;font-size:22px;font-weight:700;margin:6px 0 2px;line-height:1.3}
+  .mantraHi{color:var(--muted);font-size:15px}
+  select,input[type=text],input[type=number]{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text)}
+  label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+
+  /* Mala ring */
+  .ringWrap{display:flex;flex-direction:column;align-items:center;padding-top:6px}
+  .ringBox{position:relative;width:min(84vw,340px);aspect-ratio:1}
+  svg.ring{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+  .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:20px}
+  .beadCount{font-size:58px;font-weight:900;line-height:1;letter-spacing:-.04em}
+  .beadCount small{font-size:22px;color:var(--muted);font-weight:700}
+  .centerLabel{font-size:13px;color:var(--muted);font-weight:700;margin-top:4px}
+  .malaLine{margin-top:8px;background:var(--accentSoft);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:800}
+  .malaLine b{color:var(--accent)}
+
+  .tapBtn{margin-top:18px;width:min(78vw,300px);height:92px;border:none;border-radius:999px;background:var(--accent);color:#fff;font-size:24px;font-weight:900;letter-spacing:.02em;box-shadow:0 12px 28px rgba(194,65,12,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .tapBtn:active{transform:scale(.97)}
+  .tapBtn .hi{font-weight:600;font-size:18px;opacity:.95}
+  .hint{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+  .completeBanner{display:none;margin-top:14px;background:#DCFCE7;color:#14532D;border:1px solid #86EFAC;padding:12px 14px;border-radius:14px;text-align:center;font-weight:800}
+  @media(prefers-color-scheme:dark){.completeBanner{background:#14532D;color:#DCFCE7;border-color:#166534}}
+  .completeBanner.show{display:block}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+  .stat{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+  .stat b{font-size:20px;display:block;line-height:1}
+  .stat span{font-size:12px;color:var(--muted);font-weight:700}
+
+  .progressRow{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:8px}
+  .bar{height:12px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0%;transition:width .3s}
+
+  .controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+  .btn{border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);font-weight:800;padding:10px 8px;cursor:pointer}
+  .btn.danger{color:#B91C1C;border-color:#FECACA;background:#FEF2F2}
+  @media(prefers-color-scheme:dark){.btn.danger{background:#2A1212;color:#FCA5A5;border-color:#7F1D1D}}
+  .btn:active{transform:scale(.98)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}.controls{grid-template-columns:1fr 1fr 1fr}}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;min-height:40px}
+  .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .toggles{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+  .toggle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;padding:8px 0;cursor:pointer}
+  .toggle input{width:20px;height:20px;accent-color:var(--accent)}
+
+  h2{font-family:Georgia,serif;font-size:20px;margin:0 0 4px}
+  .small{font-size:13.5px;color:var(--muted)}
+  .histList{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+  .histItem{display:flex;justify-content:space-between;gap:12px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+  .histItem b{white-space:nowrap}
+  .empty{border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:14px;margin-top:12px}
+  .rowBetween{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .linkBtn{background:none;border:none;color:var(--accent);font-weight:800;cursor:pointer;text-decoration:underline;padding:8px 4px}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:20px;line-height:1.6}
+  .confirmBox{display:none;margin-top:10px;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:12px}
+  @media(prefers-color-scheme:dark){.confirmBox{background:#2A1212;border-color:#7F1D1D}}
+  .confirmBox.show{display:block}
+  .confirmBox p{margin:0 0 10px;font-weight:700;font-size:14.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="om">ॐ</div>
+    <h1>Japa Mala <span>Counter 108</span></h1>
+    <p class="sub">Ek tap = ek mantra • 108 taps = 1 mala<br>बिना sign-up • Offline chalega • History isi device par save</p>
+    <div class="badges"><span class="badge">🪔 <b>108</b> Beads</span><span class="badge">📿 Mala Counter</span><span class="badge">🔒 No Sign-up</span><span class="badge">📴 Works Offline</span></div>
+  </div>
+
+  <!-- Mantra -->
+  <div class="card mantraBox">
+    <div class="mantraLabel">Your Mantra • आपका मंत्र</div>
+    <div class="mantraText" id="mantraDisplay">ॐ नमः शिवाय</div>
+    <div class="mantraHi" id="mantraSub">Om Namah Shivaya</div>
+    <div style="margin-top:14px;text-align:left">
+      <label for="mantraSelect">Mantra chunein</label>
+      <select id="mantraSelect">
+        <option value="ॐ नमः शिवाय|Om Namah Shivaya">ॐ नमः शिवाय — Om Namah Shivaya</option>
+        <option value="ॐ|Om">ॐ — Om</option>
+        <option value="गायत्री मंत्र|Gayatri Mantra">गायत्री मंत्र — Gayatri Mantra</option>
+        <option value="हरे कृष्ण हरे राम|Hare Krishna Hare Rama">हरे कृष्ण — Hare Krishna Maha Mantra</option>
+        <option value="राम राम|Ram Ram">राम राम — Ram Ram</option>
+        <option value="ॐ नमो भगवते वासुदेवाय|Om Namo Bhagavate Vasudevaya">ॐ नमो भगवते वासुदेवाय</option>
+        <option value="वाहेगुरु|Waheguru">वाहेगुरु — Waheguru</option>
+        <option value="ॐ मणि पद्मे हूं|Om Mani Padme Hum">ॐ मणि पद्मे हूं — Om Mani Padme Hum</option>
+        <option value="custom|Custom Mantra">✍️ Apna mantra likhein…</option>
+      </select>
+      <div id="customWrap" style="display:none;margin-top:10px">
+        <input type="text" id="customMantra" placeholder="Apna mantra yahan likhein, jaise: ॐ शांति" maxlength="80" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Counter -->
+  <div class="card">
+    <div class="ringWrap">
+      <div class="ringBox" id="ringBox" role="button" aria-label="Tap to count one mantra" tabindex="0">
+        <svg class="ring" id="ringSvg" viewBox="0 0 320 320" aria-hidden="true"></svg>
+        <div class="center">
+          <div class="beadCount"><span id="beadNum">0</span><small> / 108</small></div>
+          <div class="centerLabel">BEADS • मनके</div>
+          <div class="malaLine">Mala <b id="malaNum">0</b> of <b id="malaTargetLabel">11</b> &nbsp;•&nbsp; Total <b id="totalInline">0</b></div>
+        </div>
+      </div>
+
+      <button class="tapBtn" id="tapBtn" aria-label="Count one mantra">🙏 TAP <span class="hi">• जाप करें</span></button>
+      <p class="hint">Badi button ya mala ring par tap karein — ya keyboard par <b>Space</b> dabayein. Har 108 par mala poori hogi.</p>
+      <div class="completeBanner" id="completeBanner">🎉 लक्ष्य पूरा! Target complete — <span id="completeText"></span> malas done. Jai ho! 🙏</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="statBead">0</b><span>Is mala me</span></div>
+      <div class="stat"><b id="statMala">0</b><span>Malas done</span></div>
+      <div class="stat"><b id="statTotal">0</b><span>Total japa</span></div>
+    </div>
+
+    <div style="margin-top:16px">
+      <div class="progressRow"><span>Target progress</span><span id="progressText">0 / 11 malas</span></div>
+      <div class="bar"><i id="progressBar"></i></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="undoBtn">↩ Undo −1</button>
+      <button class="btn" id="resetMalaBtn">↺ Reset Mala</button>
+      <button class="btn danger" id="resetAllBtn">🗑 Reset All</button>
+    </div>
+    <div class="confirmBox" id="confirmBox">
+      <p>Sab count zero ho jayega — malas aur total bhi. Pakka reset karein?</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn danger" id="confirmReset" style="flex:1">Haan, Reset karein</button>
+        <button class="btn" id="cancelReset" style="flex:1">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="card">
+    <h2>🎯 Target Malas Setting</h2>
+    <p class="small" style="margin:0">Roz kitni mala karni hai, woh set karein. Common sankalp: 1, 11, 21, 51 ya 108 mala.</p>
+    <div class="chips" id="targetChips">
+      <button class="chip" data-t="1">1</button>
+      <button class="chip" data-t="5">5</button>
+      <button class="chip" data-t="11">11</button>
+      <button class="chip" data-t="21">21</button>
+      <button class="chip" data-t="51">51</button>
+      <button class="chip" data-t="108">108</button>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div><label for="targetInput">Custom target (malas)</label><input type="number" id="targetInput" min="1" max="1008" value="11" /></div>
+      <div>
+        <label>Sound &amp; Vibration</label>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="soundToggle" checked /> 🔔 Bell sound</label>
+          <label class="toggle"><input type="checkbox" id="vibToggle" checked /> 📳 Vibration</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card">
+    <div class="rowBetween">
+      <div><h2>📜 Count History</h2><p class="small" style="margin:0">Isi device par save rehta hai — koi account nahi chahiye.</p></div>
+      <button class="linkBtn" id="clearHistoryBtn">History clear karein</button>
+    </div>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><b id="histToday">0</b><span>Aaj ka total japa</span></div>
+      <div class="stat"><b id="histAll">0</b><span>All-time total</span></div>
+    </div>
+    <ul class="histList" id="histList"></ul>
+    <div class="empty" id="histEmpty">Abhi koi history nahi hai.<br>Pehli mala poori karein — yahan apne aap save ho jayegi. 🙏</div>
+  </div>
+
+  <footer>
+    Japa Mala Counter 108 — dhyaan se, bina jhanjhat.<br>
+    Count aur history sirf <b>isi device ke browser</b> me save hote hain. Page band karke dobara kholne par count wahi se shuru hoga jahan chhoda tha.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var KEY='japa-mala-counter-v1';
+  var state={bead:0,mala:0,total:0,target:11,mantraVal:'ॐ नमः शिवाय|Om Namah Shivaya',custom:'',sound:true,vibrate:true,history:[],completions:[]};
+  try{ var saved=JSON.parse(localStorage.getItem(KEY)||'null'); if(saved) state=Object.assign(state,saved); }catch(e){}
+  if(!Array.isArray(state.history)) state.history=[];
+  if(!Array.isArray(state.completions)) state.completions=[];
+
+  var $=function(id){return document.getElementById(id)};
+  var beadNum=$('beadNum'), malaNum=$('malaNum'), totalInline=$('totalInline'), statBead=$('statBead'), statMala=$('statMala'), statTotal=$('statTotal');
+  var progressBar=$('progressBar'), progressText=$('progressText'), malaTargetLabel=$('malaTargetLabel');
+
+  // Build 108-bead ring
+  var svg=$('ringSvg'), NS='http://www.w3.org/2000/svg', beads=[];
+  var cx=160, cy=160, R=138;
+  // track circle
+  var track=document.createElementNS(NS,'circle'); track.setAttribute('cx',cx); track.setAttribute('cy',cy); track.setAttribute('r',R); track.setAttribute('fill','none'); track.setAttribute('stroke','var(--line)'); track.setAttribute('stroke-width','1.5'); track.setAttribute('stroke-dasharray','3 5'); svg.appendChild(track);
+  for(var i=0;i<108;i++){
+    var a=(i/108)*Math.PI*2;
+    var x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
+    var c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',x.toFixed(1)); c.setAttribute('cy',y.toFixed(1));
+    c.setAttribute('r', i===0 ? '8' : '5.2');
+    c.setAttribute('fill','var(--surface2)'); c.setAttribute('stroke','var(--line)'); c.setAttribute('stroke-width','1');
+    svg.appendChild(c); beads.push(c);
+  }
+
+  var audioCtx=null;
+  function bell(freq,dur){
+    if(!state.sound) return;
+    try{
+      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type='sine'; o.frequency.value=freq||880;
+      g.gain.setValueAtTime(0.18,audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+(dur||0.35));
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+(dur||0.35));
+    }catch(e){}
+  }
+  function vibrate(ms){ if(state.vibrate && navigator.vibrate) try{navigator.vibrate(ms)}catch(e){} }
+
+  function todayKey(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function todayLabel(){ return new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
+
+  function recordTap(){
+    var k=todayKey(), rec=null;
+    for(var i=0;i<state.history.length;i++) if(state.history[i].date===k) rec=state.history[i];
+    if(!rec){ rec={date:k,label:todayLabel(),total:0,malas:0}; state.history.unshift(rec); }
+    rec.total++;
+  }
+  function recordMala(){
+    var k=todayKey();
+    for(var i=0;i<state.history.length;i++) if(state.history[i].date===k){ state.history[i].malas++; break; }
+    state.completions.unshift({at:new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}), mantra:currentMantraText()});
+    if(state.completions.length>20) state.completions=state.completions.slice(0,20);
+    if(state.history.length>30) state.history=state.history.slice(0,30);
+  }
+  function currentMantraText(){
+    if(state.mantraVal.indexOf('custom')===0) return state.custom||'Apna Mantra';
+    return state.mantraVal.split('|')[1]||state.mantraVal;
+  }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+
+  function render(){
+    beadNum.textContent=state.bead; malaNum.textContent=state.mala; totalInline.textContent=state.total.toLocaleString('en-IN');
+    statBead.textContent=state.bead; statMala.textContent=state.mala; statTotal.textContent=state.total.toLocaleString('en-IN');
+    malaTargetLabel.textContent=state.target;
+    progressText.textContent=state.mala+' / '+state.target+' malas';
+    progressBar.style.width=Math.min(100, state.target? (state.mala/state.target)*100:0)+'%';
+    for(var i=0;i<108;i++){
+      var done=i<state.bead;
+      beads[i].setAttribute('fill', done ? (i===0?'#B45309':'#D97706') : 'var(--surface2)');
+      beads[i].setAttribute('stroke', done ? '#92400E' : 'var(--line)');
+      beads[i].setAttribute('r', i===0 ? '8' : (done?'5.8':'5.2'));
+    }
+    // mantra
+    var disp=$('mantraDisplay'), sub=$('mantraSub');
+    if(state.mantraVal.indexOf('custom')===0){ disp.textContent=state.custom||'Apna Mantra'; sub.textContent='Custom Mantra'; $('customWrap').style.display='block'; }
+    else { var p=state.mantraVal.split('|'); disp.textContent=p[0]; sub.textContent=p[1]||''; $('customWrap').style.display='none'; }
+    $('mantraSelect').value=state.mantraVal;
+    if(document.activeElement!==$('customMantra')) $('customMantra').value=state.custom||'';
+    if(document.activeElement!==$('targetInput')) $('targetInput').value=state.target;
+    $('soundToggle').checked=!!state.sound; $('vibToggle').checked=!!state.vibrate;
+    var chips=document.querySelectorAll('#targetChips .chip');
+    chips.forEach(function(ch){ ch.classList.toggle('active', parseInt(ch.getAttribute('data-t'),10)===state.target); });
+    // banner
+    var doneTarget = state.target>0 && state.mala>=state.target;
+    $('completeBanner').classList.toggle('show', doneTarget);
+    if(doneTarget) $('completeText').textContent=state.target;
+    // history
+    var k=todayKey(), todayTotal=0, all=0;
+    state.history.forEach(function(r){ all+=r.total; if(r.date===k) todayTotal=r.total; });
+    $('histToday').textContent=todayTotal.toLocaleString('en-IN');
+    $('histAll').textContent=all.toLocaleString('en-IN');
+    var list=$('histList'); list.innerHTML='';
+    var has = state.history.length>0 || state.completions.length>0;
+    $('histEmpty').style.display= has ? 'none':'block';
+    state.history.slice(0,7).forEach(function(r){
+      var li=document.createElement('li'); li.className='histItem';
+      li.innerHTML='<span>📅 '+(r.label||r.date)+'</span><b>'+r.malas+' mala • '+r.total.toLocaleString('en-IN')+' japa</b>';
+      list.appendChild(li);
+    });
+    if(state.completions.length){
+      var head=document.createElement('li'); head.className='histItem'; head.style.background='transparent'; head.style.border='none'; head.style.padding='4px 2px 0';
+      head.innerHTML='<span style="font-weight:800">Recent malas poori hui:</span>'; list.appendChild(head);
+      state.completions.slice(0,5).forEach(function(c){
+        var li=document.createElement('li'); li.className='histItem';
+        li.innerHTML='<span>📿 '+c.mantra+'</span><b>'+c.at+'</b>'; list.appendChild(li);
+      });
+    }
+  }
+
+  function doTap(){
+    state.bead++; state.total++; recordTap();
+    if(state.bead>=108){
+      state.bead=0; state.mala++; recordMala();
+      bell(660,0.7); vibrate([60,40,120]);
+      if(state.mala===state.target){ setTimeout(function(){ bell(880,0.9); },250); }
+    } else { bell(1180,0.12); vibrate(12); }
+    save(); render();
+    var b=$('tapBtn'); b.style.transform='scale(.97)'; setTimeout(function(){ b.style.transform=''; },90);
+  }
+
+  $('tapBtn').addEventListener('click',doTap);
+  $('ringBox').addEventListener('click',doTap);
+  $('ringBox').addEventListener('keydown',function(e){ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); doTap(); }});
+  document.addEventListener('keydown',function(e){
+    if(e.code==='Space' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); doTap(); }
+  });
+
+  $('undoBtn').addEventListener('click',function(){
+    if(state.bead>0){ state.bead--; if(state.total>0) state.total--; }
+    else if(state.mala>0){ state.mala--; state.bead=107; if(state.total>0) state.total--; }
+    save(); render();
+  });
+  $('resetMalaBtn').addEventListener('click',function(){ state.total=Math.max(0,state.total-state.bead); state.bead=0; save(); render(); });
+  $('resetAllBtn').addEventListener('click',function(){ $('confirmBox').classList.add('show'); });
+  $('cancelReset').addEventListener('click',function(){ $('confirmBox').classList.remove('show'); });
+  $('confirmReset').addEventListener('click',function(){ state.bead=0; state.mala=0; state.total=0; $('confirmBox').classList.remove('show'); save(); render(); });
+
+  $('mantraSelect').addEventListener('change',function(e){ state.mantraVal=e.target.value; save(); render(); });
+  $('customMantra').addEventListener('input',function(e){ state.custom=e.target.value; save(); render(); });
+  document.querySelectorAll('#targetChips .chip').forEach(function(ch){
+    ch.addEventListener('click',function(){ state.target=parseInt(ch.getAttribute('data-t'),10); save(); render(); });
+  });
+  $('targetInput').addEventListener('change',function(e){ var v=parseInt(e.target.value,10); if(v>=1&&v<=1008){ state.target=v; save(); render(); } });
+  $('soundToggle').addEventListener('change',function(e){ state.sound=e.target.checked; save(); });
+  $('vibToggle').addEventListener('change',function(e){ state.vibrate=e.target.checked; save(); });
+  $('clearHistoryBtn').addEventListener('click',function(){
+    state.history=[]; state.completions=[]; save(); render();
+  });
+
+  render();
+})();
+</script>
+<!-- Gmail signup — Good Morning Kids email list (email-link verified) -->
+<section id="gmk-email-signup" style="max-width:640px;margin:28px auto 0;padding:20px 16px;text-align:center;border-top:2px dashed #f0c040;">
+<h3 style="margin:0 0 6px;font-size:18px;">Apna Gmail daalo — verify karo, naye free tools aur updates ki khabar pao</h3>
+<p style="margin:0 0 12px;color:#666;font-size:14px;">Hum aapke Gmail par ek verification link bhejenge. Link par click karte hi aapka email save ho jayega. Koi spam nahi.</p>
+<form id="gmkEmailForm" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+<input id="gmkEmailInput" type="email" required placeholder="aapka@gmail.com" style="flex:1;min-width:220px;max-width:320px;padding:10px 12px;font-size:15px;border:1px solid #ccc;border-radius:8px;" />
+<button type="submit" style="padding:10px 18px;font-size:15px;background:#f59e0b;color:#fff;border:none;border-radius:8px;cursor:pointer;">Verification Link Bhejo</button>
+</form>
+<p id="gmkEmailMsg" style="margin:10px 0 0;font-size:14px;min-height:20px;"></p>
+</section>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+var TOOL_NAME = "japa-mala-counter";
+var TOOL_URL = "https://abcd842323-spec.github.io/japa-mala-counter/";
+var form = document.getElementById("gmkEmailForm");
+var input = document.getElementById("gmkEmailInput");
+var msg = document.getElementById("gmkEmailMsg");
+var fbDb = null;
+function show(color, text){ msg.style.color = color; msg.textContent = text; }
+function initFb(){
+if (typeof firebase === "undefined") return false;
+if (!firebase.apps || !firebase.apps.length) {
+firebase.initializeApp({apiKey:"AIzaSyBwPT-AfPvxH3AbEJ8IMPDVFwieZfvv-yg",authDomain:"good-morning-kids-17b08.firebaseapp.com",projectId:"good-morning-kids-17b08",storageBucket:"good-morning-kids-17b08.firebasestorage.app",messagingSenderId:"805083378699",appId:"1:805083378699:web:a904d43f2cd2933aedc30e"});
+}
+fbDb = firebase.firestore();
+return true;
+}
+function handleEmailLink(){
+if (typeof firebase === "undefined") return;
+if (!firebase.auth().isSignInWithEmailLink(window.location.href)) return;
+var email = window.localStorage.getItem("gmkEmailForSignIn");
+if (!email) {
+email = window.prompt("Verification ke liye apna Gmail dobara daalo:");
+if (!email) return;
+}
+if (!initFb()) { show("#c00", "Verify nahi ho paya — internet check karke dobara try karo."); return; }
+firebase.auth().signInWithEmailLink(email, window.location.href).then(function(){
+window.localStorage.removeItem("gmkEmailForSignIn");
+return fbDb.collection("toolEmails").add({email: email.trim().toLowerCase(), tool: TOOL_NAME, verified: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+}).then(function(){
+show("green", "Gmail verify ho gaya, dhanyavaad! \u2713");
+if (form) form.querySelector("button").disabled = true;
+}).catch(function(){
+show("#c00", "Verification link kaam nahi kar raha — naya link mangne ke liye dobara Gmail daalo.");
+});
+}
+form.addEventListener("submit", function(e){
+e.preventDefault();
+var email = input.value.trim().toLowerCase();
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { show("#c00", "Sahi Gmail daalo — jaise aapka@gmail.com"); return; }
+show("#666", "Verification link bhej rahe hain…");
+if (!initFb()) { show("#c00", "Abhi link nahi bhej paye — internet check karke dobara try karo."); return; }
+var actionCodeSettings = { url: TOOL_URL, handleCodeInApp: true };
+firebase.auth().sendSignInLinkToEmail(email, actionCodeSettings).then(function(){
+window.localStorage.setItem("gmkEmailForSignIn", email);
+show("green", "Verification link bhej diya! Apne Gmail me link kholo aur verify karo — tabhi aapka email save hoga.");
+form.querySelector("button").disabled = true;
+}).catch(function(){
+show("#c00", "Link nahi bhej paye — dobara try karo.");
+});
+});
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", handleEmailLink);
+} else {
+handleEmailLink();
+}
+})();
+</script>
+
+
+<div style="text-align:center;padding:18px 12px 28px;color:#666;font-size:14px;">By Mahesh Kumar</div>
+
+<!-- Adsterra ads (GitHub Pages site 6231775) -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+<div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+<script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+</body>
+</html>
